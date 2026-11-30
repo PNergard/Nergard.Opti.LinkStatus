@@ -1,0 +1,17 @@
+@model Nergard.Opti.LinkStatus.Models.LinkStatusTab
+@using Nergard.Opti.LinkStatus.Models
+@inject Microsoft.Extensions.Options.IOptions<LinkStatusOptions> Options
+<header class="nls-header">
+    <h1 class="nls-title">@Strings.ToolName</h1>
+    <nav class="nls-tabs" aria-label="@Strings.TabsLabel">
+        <a class="nls-tab @(Model == LinkStatusTab.BrokenLinks ? "nls-tab--active" : null)"
+           href="@Url.Content("~/" + LinkStatusRoutes.Base)"
+           aria-current="@(Model == LinkStatusTab.BrokenLinks ? "page" : null)">@Strings.TabBrokenLinks</a>
+        @if (Options.Value.Features.ExcludePatterns)
+        {
+            <a class="nls-tab @(Model == LinkStatusTab.ExcludePatterns ? "nls-tab--active" : null)"
+               href="@Url.Content("~/" + LinkStatusRoutes.Patterns)"
+               aria-current="@(Model == LinkStatusTab.ExcludePatterns ? "page" : null)">@Strings.TabExcludePatterns</a>
+        }
+    </nav>
+</header>

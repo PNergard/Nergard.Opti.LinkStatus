@@ -1,0 +1,271 @@
+@model Nergard.Opti.LinkStatus.Models.BrokenLinksViewModel
+@using System.Globalization
+@using Nergard.Opti.LinkStatus.Models
+@using Nergard.Opti.LinkStatus.Services
+@{
+    ViewData["Title"] = Strings.TabBrokenLinks;
+    var report = Model.Report;
+    var query = Model.Query;
+    const string FormId = "nls-filters";
+}
+<div class="nls-container">
+
+    <partial name="~/Views/NergardLinkStatus/Shared/_Header.cshtml" model="LinkStatusTab.BrokenLinks" />
+
+    @if (report.OverLimit)
+    {
+        <div class="nls-state nls-state--warn" role="status">
+            <p class="nls-state__title">@string.Format(CultureInfo.CurrentCulture, Strings.OverLimitTitle, report.SiteTotal, report.Limit)</p>
+            @if (Model.CanEditPatterns && Model.PatternsUrl is not null)
+            {
+                <p class="nls-muted">@Strings.OverLimitHintBefore<span class="nls-code">@Strings.OverLimitHintOption</span>@Strings.OverLimitHintPatterns</p>
+                <a class="nls-btn" href="@Model.PatternsUrl">@Strings.OverLimitPatterns</a>
+            }
+            else
+            {
+                <p class="nls-muted">@Strings.OverLimitHintBefore<span class="nls-code">@Strings.OverLimitHintOption</span>@Strings.OverLimitHintAfter</p>
+            }
+        </div>
+    }
+    else
+    {
+        <form class="nls-filters" id="@FormId" role="search" aria-label="@Strings.FiltersLabel" method="get" action="@Model.BaseUrl" data-nls-autosubmit>
+            @if (query.Sort != BrokenLinkSort.BrokenSince)
+            {
+                <input type="hidden" name="sort" value="@query.Sort" />
+            }
+            @if (query.Descending)
+            {
+                <input type="hidden" name="desc" value="true" />
+            }
+
+            <label class="nls-field"><span class="nls-field__label">@Strings.FilterStatus</span>
+                <select class="nls-select" name="status">
+                    <option value="">@Strings.FilterStatusAll</option>
+                    @foreach (var option in report.StatusOptions)
+                    {
+                        <option value="@option.Value" selected="@(option.Value == query.Status?.ToString(CultureInfo.InvariantCulture))">@option.Text</option>
+                    }
+                </select>
+            </label>
+
+            <label class="nls-field"><span class="nls-field__label">@Strings.FilterDomain</span>
+                <select class="nls-select" name="host">
+                    <option value="">@Strings.FilterDomainAll</option>
+                    @foreach (var option in report.HostOptions)
+                    {
+                        <option value="@option.Value" selected="@(query.Host is not null && string.Equals(option.Value, query.Host, StringComparison.OrdinalIgnoreCase))">@option.Text</option>
+                    }
+                </select>
+            </label>
+
+            <label class="nls-field"><span class="nls-field__label">@Strings.FilterPage</span>
+                <input class="nls-input nls-input--search" type="search" name="q" value="@query.PageSearch" placeholder="@Strings.FilterPagePlaceholder" />
+            </label>
+
+            <label class="nls-field"><span class="nls-field__label">@Strings.FilterBrokenFor</span>
+                <select class="nls-select" name="older">
+                    <option value="">@Strings.FilterBrokenForAny</option>
+                    @foreach (var days in Model.BrokenForDays)
+                    {
+                        <option value="@days" selected="@(query.OlderThanDays == days)">@string.Format(CultureInfo.CurrentCulture, Strings.FilterBrokenForDays, days)</option>
+                    }
+                </select>
+            </label>
+
+            @if (report.LanguageOptions.Count > 0)
+            {
+                <label class="nls-field"><span class="nls-field__label">@Strings.FilterLanguage</span>
+                    <select class="nls-select" name="lang">
+                        <option value="">@Strings.FilterLanguageAll</option>
+                        @foreach (var option in report.LanguageOptions)
+                        {
+                            <option value="@option.Value" selected="@(string.Equals(option.Value, query.Language, StringComparison.OrdinalIgnoreCase))">@option.Text</option>
+                        }
+                    </select>
+                </label>
+            }
+
+            <div class="nls-checks">
+                <label class="nls-check">
+                    <input type="checkbox" name="published" value="true" checked="@query.PublishedOnly" />
+                    @Strings.FilterPublishedOnly
+                </label>
+                @* Unchecked checkboxes send nothing; this keeps "off" distinct from "first visit". MVC binds the first value. *@
+                <input type="hidden" name="published" value="false" />
+                @if (Model.CanAcknowledge)
+                {
+                    <label class="nls-check">
+                        <input type="checkbox" name="ack" value="true" checked="@query.AcknowledgedOnly" />
+                        @Strings.FilterShowAcknowledged
+                    </label>
+                }
+            </div>
+
+            @if (report.TotalCount == 0)
+            {
+                @* No pager is rendered, so its form-associated "size" select isn't there to carry the value. *@
+                <input type="hidden" name="size" value="@query.PageSize" />
+            }
+            <button class="nls-btn" type="submit" data-nls-noscript>@Strings.FilterApply</button>
+        </form>
+
+        @if (report.TotalCount == 0)
+        {
+            <p class="nls-count">@Model.CountText</p>
+
+            <div class="nls-state">
+                <p class="nls-state__title">@(Model.IsAllAcknowledged ? Strings.EmptyAllAcknowledged
+                                              : Model.IsNoneAcknowledged ? Strings.EmptyNoneAcknowledged
+                                              : Model.IsNarrowed ? Strings.EmptyFiltered
+                                              : Strings.EmptyNone)</p>
+                @if (Model.IsAllAcknowledged)
+                {
+                    <a class="nls-btn" href="@Model.AcknowledgedUrl">@Strings.ShowAcknowledged</a>
+                }
+                else if (Model.IsNarrowed)
+                {
+                    <a class="nls-btn" href="@Model.ClearAllUrl">@Strings.ClearFilters</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="nls-bar">
+                <p class="nls-count">@Model.CountText</p>
+                @if (Model.ExportFormats.Count > 0)
+                {
+                    <div class="nls-actions">
+                        @foreach (var format in Model.ExportFormats)
+                        {
+                            <a class="nls-btn" href="@Model.ExportUrl(format.Key)">@format.Text</a>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="nls-table-wrap">
+                <table class="nls-table">
+                    <caption class="nls-sr-only">@Model.SortCaption</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@Strings.ColumnLink</th>
+                            @foreach (var sort in new[] { BrokenLinkSort.Status, BrokenLinkSort.Page, BrokenLinkSort.BrokenSince, BrokenLinkSort.LastChecked })
+                            {
+                                var marker = Model.SortMarker(sort);
+                                <th scope="col" aria-sort="@Model.AriaSort(sort)">
+                                    <a class="nls-sort" href="@Model.SortUrl(sort)">@BrokenLinksViewModel.SortName(sort)@if (marker.Length > 0)
+                                        {<span aria-hidden="true"> @marker</span>}</a>
+                                </th>
+                            }
+                            @foreach (var header in report.ColumnHeaders)
+                            {
+                                <th scope="col">@header</th>
+                            }
+                            @if (Model.HasActions)
+                            {
+                                <th scope="col"><span class="nls-sr-only">@Strings.ColumnActions</span></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var link in report.Items)
+                        {
+                            var label = BrokenLinksViewModel.LinkLabel(link);
+                            var detail = BrokenLinksViewModel.OwnerDetail(link);
+                            <tr>
+                                <td class="nls-cell-link">
+                                    @if (label.Length > 0)
+                                    {
+                                        <div class="nls-link-text">@label</div>
+                                    }
+                                    <span class="nls-url" title="@link.Url">@link.Url</span>
+                                </td>
+                                <td class="nls-nowrap" title="@StatusText.Long(link.HttpStatus)">@StatusText.Short(link.HttpStatus)@if (link.Acknowledged)
+                                    {<span class="nls-tag">@Strings.AcknowledgedTag</span>}</td>
+                                <td>
+                                    @if (link.EditUrl is not null)
+                                    {
+                                        <a href="@link.EditUrl" target="_top" aria-label="@string.Format(CultureInfo.CurrentCulture, Strings.OpenInEditMode, link.OwnerName)">@link.OwnerName</a>
+                                    }
+                                    else
+                                    {
+                                        <span>@link.OwnerName</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(detail))
+                                    {
+                                        <div class="nls-sub">@detail</div>
+                                    }
+                                </td>
+                                <td class="nls-nowrap" title="@Dates.Full(link.FirstDateBroken)">@Dates.Short(link.FirstDateBroken)</td>
+                                <td class="nls-nowrap nls-muted" title="@Dates.Full(link.LastChecked)">@Dates.Relative(link.LastChecked, Model.UtcNow)</td>
+                                @foreach (var value in link.ColumnValues)
+                                {
+                                    <td class="nls-nowrap">@value</td>
+                                }
+                                @if (Model.HasActions)
+                                {
+                                    var excludeUrl = Model.ExcludeUrl(link);
+                                    <td class="nls-actions-cell">
+                                        @if (Model.CanAcknowledge)
+                                        {
+                                            <form class="nls-inline-form" method="post" action="@(link.Acknowledged ? Model.UnacknowledgeUrl : Model.AcknowledgeUrl)">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="Url" value="@link.Url" />
+                                                <input type="hidden" name="Owner" value="@link.OwnerContent" />
+                                                <input type="hidden" name="Lang" value="@link.OwnerLanguage" />
+                                                <input type="hidden" name="Status" value="@link.HttpStatus" />
+                                                <input type="hidden" name="FirstBroken" value="@link.FirstDateBroken?.ToString("o", CultureInfo.InvariantCulture)" />
+                                                <input type="hidden" name="ReturnUrl" value="@Model.CurrentUrl" />
+                                                @if (link.Acknowledged)
+                                                {
+                                                    <button class="nls-btn nls-btn--quiet" type="submit" aria-label="@string.Format(CultureInfo.CurrentCulture, Strings.UnacknowledgeLabel, link.Url)">@Strings.Unacknowledge</button>
+                                                }
+                                                else
+                                                {
+                                                    <button class="nls-btn nls-btn--quiet" type="submit" aria-label="@string.Format(CultureInfo.CurrentCulture, Strings.AcknowledgeLabel, link.Url)">@Strings.Acknowledge</button>
+                                                }
+                                            </form>}@if (excludeUrl is not null)
+                                        {<a class="nls-btn nls-btn--quiet" href="@excludeUrl" aria-label="@string.Format(CultureInfo.CurrentCulture, Strings.ExcludeActionLabel, link.Host)">@Strings.ExcludeAction</a>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="nls-pager" aria-label="@Strings.PagingLabel">
+                <span>@string.Format(CultureInfo.CurrentCulture, Strings.PagingShowing, Model.FirstRow, Model.LastRow, report.TotalCount)</span>
+                <div class="nls-actions">
+                    <label class="nls-inline-label">@Strings.RowsPerPage
+                        <select class="nls-select nls-select--compact" name="size" form="@FormId">
+                            @foreach (var size in Model.PageSizes)
+                            {
+                                <option value="@size" selected="@(size == query.PageSize)">@size</option>
+                            }
+                        </select>
+                    </label>
+                    @if (Model.HasPrevious)
+                    {
+                        <a class="nls-btn" href="@Model.PageUrl(query.Page - 1)" rel="prev">@Strings.Previous</a>
+                    }
+                    else
+                    {
+                        <button class="nls-btn" type="button" disabled>@Strings.Previous</button>
+                    }
+                    @if (Model.HasNext)
+                    {
+                        <a class="nls-btn" href="@Model.PageUrl(query.Page + 1)" rel="next">@Strings.Next</a>
+                    }
+                    else
+                    {
+                        <button class="nls-btn" type="button" disabled>@Strings.Next</button>
+                    }
+                </div>
+            </nav>
+        }
+    }
+
+</div>

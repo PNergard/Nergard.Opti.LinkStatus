@@ -1,0 +1,157 @@
+@model Nergard.Opti.LinkStatus.Models.PatternsViewModel
+@using Nergard.Opti.LinkStatus.Models
+@{
+    ViewData["Title"] = Strings.TabExcludePatterns;
+    var form = Model.Form;
+}
+<div class="nls-container">
+
+    <partial name="~/Views/NergardLinkStatus/Shared/_Header.cshtml" model="LinkStatusTab.ExcludePatterns" />
+
+    @if (!Model.CanEdit)
+    {
+        @* Mockup 03: read-only list for users outside PatternEditorRoles (spec §11.32). *@
+        <section class="nls-narrow" aria-labelledby="list-h">
+            <div class="nls-field">
+                <h2 class="nls-heading" id="list-h">@Model.Heading</h2>
+                <p class="nls-muted">@Strings.PatternsReadOnlyNote</p>
+            </div>
+            @if (Model.Patterns.Count == 0)
+            {
+                <div class="nls-state"><p class="nls-state__title">@Strings.PatternsNone</p></div>
+            }
+            else
+            {
+                <div class="nls-table-wrap">
+                    <table class="nls-table nls-table--compact">
+                        <thead>
+                            <tr><th scope="col">@Strings.ColumnName</th><th scope="col">@Strings.ColumnPattern</th><th scope="col" class="nls-num">@Strings.ColumnLinks</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Patterns)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="nls-link-text">@item.Pattern.Name@if (!item.Pattern.Enabled)
+                                            {<span class="nls-tag">@Strings.PatternDisabled</span>}</div>
+                                        @if (!string.IsNullOrEmpty(item.Pattern.Comment))
+                                        {
+                                            <div class="nls-sub">@item.Pattern.Comment</div>
+                                        }
+                                    </td>
+                                    <td><span class="nls-pattern" title="@item.Pattern.Pattern">@item.Pattern.Pattern</span></td>
+                                    <td class="nls-num">@item.LinkCount.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+    else
+    {
+        <div class="nls-split">
+
+            <section class="nls-split__main" aria-labelledby="list-h">
+                <div class="nls-bar">
+                    <h2 class="nls-heading" id="list-h">@Model.Heading</h2>
+                    <a class="nls-btn" href="@Model.NewUrl">@Strings.PatternNew</a>
+                </div>
+                @if (Model.Patterns.Count == 0)
+                {
+                    <div class="nls-state"><p class="nls-state__title">@Strings.PatternsNone</p></div>
+                }
+                else
+                {
+                    <div class="nls-table-wrap">
+                        <table class="nls-table nls-table--compact">
+                            <thead>
+                                <tr><th scope="col">@Strings.ColumnName</th><th scope="col">@Strings.ColumnPattern</th><th scope="col" class="nls-num">@Strings.ColumnLinks</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Patterns)
+                                {
+                                    var selected = Model.IsSelected(item.Pattern.Id);
+                                    <tr class="@(selected ? "nls-row--selected" : null)" aria-current="@(selected ? "true" : null)">
+                                        <td class="nls-nowrap"><a class="nls-link-text" href="@Model.EditUrl(item.Pattern.Id)">@item.Pattern.Name</a>@if (!item.Pattern.Enabled)
+                                            {<span class="nls-tag">@Strings.PatternDisabled</span>}</td>
+                                        <td><span class="nls-pattern" title="@item.Pattern.Pattern">@item.Pattern.Pattern</span></td>
+                                        <td class="nls-num">@item.LinkCount.ToString("N0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            @if (form is not null)
+            {
+                <section class="nls-split__side" aria-labelledby="edit-h">
+                    <form class="nls-panel" method="post" action="@Model.BaseUrl/save" data-nls-pattern-form data-nls-preview-url="@Model.BaseUrl/preview">
+                        @Html.AntiForgeryToken()
+                        @if (form.Id is { } id)
+                        {
+                            <input type="hidden" name="Id" value="@id" />
+                        }
+                        <h2 class="nls-heading" id="edit-h">@(form.IsNew ? Strings.PatternNew : Strings.PatternEdit)</h2>
+                        @if (Model.Notice is not null)
+                        {
+                            <p class="nls-field__error" role="status">@Model.Notice</p>
+                        }
+
+                        <div class="nls-field">
+                            <label class="nls-field__label" for="nls-name">@Strings.FieldName</label>
+                            <input class="nls-input @(Model.NameError is null ? null : "nls-input--invalid")" id="nls-name" type="text" name="Name" value="@form.Name" required maxlength="200"
+                                   aria-invalid="@(Model.NameError is null ? null : "true")" aria-describedby="@(Model.NameError is null ? null : "nls-name-error")" />
+                            @if (Model.NameError is not null)
+                            {
+                                <p class="nls-field__error" id="nls-name-error" aria-live="polite">@Model.NameError</p>
+                            }
+                        </div>
+
+                        <div class="nls-field">
+                            <label class="nls-field__label" for="nls-pattern">@Strings.FieldPattern</label>
+                            <input class="nls-input nls-input--mono @(Model.PatternError is null ? null : "nls-input--invalid")" id="nls-pattern" type="text" name="Pattern" value="@form.Pattern" required maxlength="2000"
+                                   spellcheck="false" autocomplete="off" data-nls-pattern-input
+                                   aria-invalid="@(Model.PatternError is null ? null : "true")" aria-describedby="nls-pattern-error" />
+                            <p class="nls-field__error" id="nls-pattern-error" aria-live="polite" hidden="@(Model.PatternError is null)">@Model.PatternError</p>
+                        </div>
+
+                        <div class="nls-field">
+                            <label class="nls-field__label" for="nls-comment">@Strings.FieldComment</label>
+                            <textarea class="nls-textarea" id="nls-comment" name="Comment" rows="2" maxlength="2000"
+                                      aria-invalid="@(Model.CommentError is null ? null : "true")" aria-describedby="@(Model.CommentError is null ? null : "nls-comment-error")">@form.Comment</textarea>
+                            @if (Model.CommentError is not null)
+                            {
+                                <p class="nls-field__error" id="nls-comment-error" aria-live="polite">@Model.CommentError</p>
+                            }
+                        </div>
+
+                        <label class="nls-check">
+                            <input type="checkbox" name="Enabled" value="true" checked="@form.Enabled" />
+                            @Strings.FieldEnabled
+                        </label>
+                        <input type="hidden" name="Enabled" value="false" />
+
+                        <div class="nls-panel__section" aria-live="polite" data-nls-preview>
+                            <partial name="~/Views/NergardLinkStatus/Patterns/_Preview.cshtml" model="new PreviewViewModel(Model.Preview)" />
+                        </div>
+
+                        <div class="nls-panel__section nls-panel__section--actions">
+                            <button class="nls-btn nls-btn--primary" type="submit" data-nls-save>@Strings.Save</button>
+                            <a class="nls-btn" href="@Model.BaseUrl">@Strings.Cancel</a>
+                            @if (!form.IsNew)
+                            {
+                                <button class="nls-btn nls-btn--danger" type="submit" formaction="@Model.BaseUrl/delete" formnovalidate>@Strings.Delete</button>
+                            }
+                        </div>
+                    </form>
+                </section>
+            }
+
+        </div>
+    }
+
+</div>

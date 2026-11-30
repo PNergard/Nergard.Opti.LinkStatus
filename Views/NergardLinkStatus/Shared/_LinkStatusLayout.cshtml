@@ -1,0 +1,30 @@
+@*
+    Optimizely shell chrome around the tool (spec §11.38), after Optimizely's own CommonLayout in
+    EPiServer.Shell.UI 13.1.0. These tag helpers live in EPiServer.Shell.UI.Helpers.Internal and are
+    not a stable API, so all use is kept in this one file.
+*@
+@addTagHelper *, EPiServer.Shell.UI
+@inject Microsoft.Extensions.Options.IOptions<LinkStatusOptions> Options
+@{
+    var rootClass = Options.Value.Theme == LinkStatusTheme.Light ? "nls nls--light" : "nls";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@string.Format(Strings.PageTitle, ViewData["Title"], Strings.ToolName)</title>
+    <episerver-resources />
+    <episerver-common-settings />
+    <link rel="stylesheet" href="~/_content/Nergard.Opti.LinkStatus/linkstatus.css" asp-append-version="true" />
+    <script src="~/_content/Nergard.Opti.LinkStatus/linkstatus.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <platform-navigation />
+    <platform-navigation-wrapper>
+        <div class="@rootClass">
+            @RenderBody()
+        </div>
+    </platform-navigation-wrapper>
+</body>
+</html>

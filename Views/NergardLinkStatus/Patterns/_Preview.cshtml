@@ -1,0 +1,27 @@
+@model Nergard.Opti.LinkStatus.Models.PreviewViewModel
+@using System.Globalization
+@{
+    var preview = Model.Preview;
+}
+@if (preview is null || !preview.Valid)
+{
+    <p class="nls-muted" data-nls-preview-error="@preview?.Error">@Strings.PreviewWaiting</p>
+}
+else if (preview.MatchCount == 0)
+{
+    <p class="nls-count">@Strings.PreviewNoMatches</p>
+}
+else
+{
+    <p class="nls-count">@string.Format(CultureInfo.CurrentCulture, preview.PageCount == 1 ? Strings.PreviewMatchesOnePage : Strings.PreviewMatches, preview.MatchCount, preview.PageCount)</p>
+    <ul class="nls-preview-list">
+        @foreach (var match in preview.Sample)
+        {
+            <li><span class="nls-url" title="@match.Url">@match.Url</span><span class="nls-sub">@match.PageName</span></li>
+        }
+    </ul>
+    @if (preview.MatchCount > preview.Sample.Count)
+    {
+        <p class="nls-sub">@string.Format(CultureInfo.CurrentCulture, Strings.PreviewMore, preview.MatchCount - preview.Sample.Count)</p>
+    }
+}

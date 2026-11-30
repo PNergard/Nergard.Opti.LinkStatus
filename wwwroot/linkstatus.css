@@ -1,0 +1,296 @@
+/*
+ * Nergard.Opti.LinkStatus — the tool's entire visual layer.
+ * This file is normative (spec §4, §11.21) and is shipped unchanged as
+ * wwwroot/linkstatus.css. Keep the two byte-identical.
+ *
+ * Root:    <div class="nls">            dark (default)
+ *          <div class="nls nls--light">  light (LinkStatusOptions.Theme = Light)
+ * Prefix:  nls-, loose BEM (nls-btn, nls-btn--primary, nls-field__label).
+ * Resets are wrapped in :where() so they carry zero specificity.
+ */
+
+/* ---------- Font (self-hosted, SIL OFL; spec §11.44) ---------- */
+
+@font-face {
+  font-family: "Inter Variable";
+  src: url("fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Tokens ---------- */
+
+.nls {
+  --nls-bg: #09090b;
+  --nls-surface: #111113;
+  --nls-text: #fafafa;
+  --nls-muted: #a1a1aa;
+  --nls-faint: #8b8b94;
+  --nls-border: #27272a;
+  --nls-border-strong: #3f3f46;
+  --nls-link: #93c5fd;
+  --nls-primary: #fafafa;
+  --nls-on-primary: #09090b;
+  --nls-danger: #fca5a5;
+  --nls-warn-border: #b45309;
+  --nls-selected: #172033;
+  --nls-disabled-bg: #18181b;
+  --nls-focus: #60a5fa;
+
+  --nls-font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nls-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --nls-radius: 8px;
+  --nls-radius-sm: 6px;
+  --nls-control-h: 36px;
+  --nls-max-w: 1280px;
+
+  color-scheme: dark;
+}
+
+.nls.nls--light {
+  --nls-bg: #f7f7f8;
+  --nls-surface: #ffffff;
+  --nls-text: #18181b;
+  --nls-muted: #52525b;
+  --nls-faint: #71717a;
+  --nls-border: #e4e4e7;
+  --nls-border-strong: #c4c4cc;
+  --nls-link: #1d4ed8;
+  --nls-primary: #18181b;
+  --nls-on-primary: #ffffff;
+  --nls-danger: #b91c1c;
+  --nls-warn-border: #d97706;
+  --nls-selected: #f1f5ff;
+  --nls-disabled-bg: #f4f4f5;
+  --nls-focus: #2563eb;
+
+  color-scheme: light;
+}
+
+/* ---------- Root & resets (zero specificity) ---------- */
+
+.nls {
+  isolation: isolate;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 24px 32px 40px;
+  font-family: var(--nls-font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--nls-text);
+  background: var(--nls-bg);
+}
+
+:where(.nls) *, :where(.nls) *::before, :where(.nls) *::after { box-sizing: border-box; }
+:where(.nls) :is(h1, h2, p, ul) { margin: 0; }
+:where(.nls) ul { padding: 0; list-style: none; }
+:where(.nls) :is(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(.nls) a { color: var(--nls-link); text-decoration: none; }
+:where(.nls) a:hover { text-decoration: underline; }
+:where(.nls) table { border-collapse: collapse; }
+
+.nls :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--nls-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nls *, .nls *::before, .nls *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Layout ---------- */
+
+.nls-container {
+  max-width: var(--nls-max-w);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.nls-header { display: flex; flex-direction: column; gap: 12px; }
+.nls-title { font-size: 20px; font-weight: 600; }
+.nls-heading { font-size: 15px; font-weight: 600; }
+
+.nls-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--nls-border); }
+.nls-tab { padding: 8px 0; color: var(--nls-muted); }
+.nls-tab:hover { color: var(--nls-text); text-decoration: none; }
+.nls-tab--active {
+  margin-bottom: -1px;
+  border-bottom: 2px solid var(--nls-text);
+  color: var(--nls-text);
+  font-weight: 500;
+}
+
+.nls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.nls-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nls-count { font-weight: 500; }
+
+/* Patterns view: list + editor side by side, stacking on narrow screens */
+.nls-split { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.nls-split__main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.nls-split__side { flex: 1 1 420px; min-width: 0; }
+.nls-narrow { max-width: 900px; display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- Form controls ---------- */
+
+.nls-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+
+.nls-field { display: flex; flex-direction: column; gap: 4px; }
+.nls-field__label { font-size: 12px; color: var(--nls-muted); }
+.nls-field__error { font-size: 13px; color: var(--nls-danger); }
+
+.nls-input, .nls-select, .nls-textarea {
+  height: var(--nls-control-h);
+  padding: 0 10px;
+  border: 1px solid var(--nls-border-strong);
+  border-radius: var(--nls-radius-sm);
+  background: var(--nls-surface);
+  color: var(--nls-text);
+  font-size: 14px;
+}
+.nls-select { min-width: 150px; padding: 0 8px; }
+.nls-select--compact { min-width: 0; }
+.nls-input--search { width: 200px; }
+.nls-input--mono { font-family: var(--nls-mono); font-size: 13px; }
+.nls-input--invalid { border-color: var(--nls-danger); }
+.nls-textarea { height: auto; padding: 8px 10px; resize: vertical; }
+
+.nls-checks { display: flex; gap: 16px; align-items: center; min-height: var(--nls-control-h); }
+.nls-check { display: flex; gap: 6px; align-items: center; }
+.nls-inline-label { display: flex; gap: 8px; align-items: center; }
+
+/* ---------- Buttons ---------- */
+
+.nls-btn {
+  display: inline-flex;
+  align-items: center;
+  height: var(--nls-control-h);
+  padding: 0 14px;
+  border: 1px solid var(--nls-border-strong);
+  border-radius: var(--nls-radius-sm);
+  background: var(--nls-surface);
+  color: var(--nls-text);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nls-btn:hover { text-decoration: none; border-color: var(--nls-muted); }
+.nls-btn--primary { padding: 0 16px; border-color: var(--nls-primary); background: var(--nls-primary); color: var(--nls-on-primary); }
+.nls-btn--quiet { height: 32px; padding: 0 10px; border-color: transparent; background: transparent; color: var(--nls-link); font-weight: 400; }
+.nls-btn--quiet:hover { border-color: transparent; text-decoration: underline; }
+.nls-btn--danger { margin-left: auto; border-color: transparent; background: transparent; color: var(--nls-danger); font-weight: 400; }
+.nls-btn:disabled, .nls-btn[aria-disabled="true"] {
+  border-color: var(--nls-border);
+  background: var(--nls-disabled-bg);
+  color: var(--nls-faint);
+  cursor: default;
+}
+
+/* ---------- Table ---------- */
+
+.nls-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--nls-border);
+  border-radius: var(--nls-radius);
+  background: var(--nls-surface);
+}
+.nls-table { width: 100%; min-width: 980px; }
+.nls-table--compact { min-width: 520px; }
+.nls-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--nls-border);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--nls-muted);
+}
+.nls-table td { padding: 12px; border-bottom: 1px solid var(--nls-border); vertical-align: top; }
+.nls-table tr:last-child td { border-bottom: 0; }
+.nls-table :is(th, td):first-child { padding-left: 16px; }
+.nls-table :is(th, td):last-child { padding-right: 16px; }
+.nls-table th[aria-sort] { color: var(--nls-text); }
+.nls-table .nls-num { text-align: right; font-variant-numeric: tabular-nums; }
+.nls-table .nls-nowrap { white-space: nowrap; }
+.nls-table .nls-actions-cell { padding-top: 8px; white-space: nowrap; text-align: right; }
+.nls-inline-form { display: inline; }
+
+.nls-sort { padding: 0; border: 0; background: none; font-weight: 500; color: inherit; cursor: pointer; }
+
+.nls-row--selected { background: var(--nls-selected); }
+
+.nls-cell-link { max-width: 420px; }
+.nls-link-text { font-weight: 500; }
+.nls-url, .nls-pattern {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--nls-mono);
+}
+.nls-url { font-size: 12px; color: var(--nls-muted); }
+.nls-pattern { max-width: 380px; font-size: 12.5px; }
+
+/* ---------- Small text ---------- */
+
+.nls-muted { color: var(--nls-muted); }
+.nls-sub { font-size: 12px; color: var(--nls-muted); }
+.nls-tag { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--nls-muted); }
+.nls-code { font-family: var(--nls-mono); font-size: 13px; color: var(--nls-text); }
+
+/* ---------- Panel (pattern editor) ---------- */
+
+.nls-panel {
+  padding: 20px;
+  border: 1px solid var(--nls-border);
+  border-radius: var(--nls-radius);
+  background: var(--nls-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nls-panel__section { border-top: 1px solid var(--nls-border); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.nls-panel__section--actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.nls-preview-list { display: flex; flex-direction: column; gap: 8px; }
+.nls-preview-list li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nls-preview-list .nls-url { font-size: 12.5px; color: var(--nls-text); }
+
+/* ---------- Pager ---------- */
+
+.nls-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; color: var(--nls-muted); }
+
+/* ---------- Empty & over-limit states ---------- */
+
+.nls-state {
+  padding: 48px 24px;
+  border: 1px solid var(--nls-border);
+  border-radius: var(--nls-radius);
+  background: var(--nls-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.nls-state--warn { border-color: var(--nls-warn-border); }
+.nls-state__title { font-size: 15px; font-weight: 500; }
+
+/* ---------- Utilities ---------- */
+
+.nls [hidden] { display: none !important; }
+
+.nls-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

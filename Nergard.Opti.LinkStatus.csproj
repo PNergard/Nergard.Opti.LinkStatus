@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Nergard.Opti.LinkStatus</RootNamespace>
+    <AssemblyName>Nergard.Opti.LinkStatus</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- Shared as source for v1 (spec §11.13). Packable on demand via `dotnet pack`. -->
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <PackageId>Nergard.Opti.LinkStatus</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Per Nergård</Authors>
+    <Description>Broken-link report and runtime exclude patterns for Optimizely CMS 13.</Description>
+    <PackageTags>optimizely;episerver;cms;cms13;links;broken-links;link-validation</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EPiServer.CMS.Core" Version="[13.1.0, 14.0.0)" />
+    <PackageReference Include="EPiServer.CMS.UI.Core" Version="[13.1.0, 14.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Design docs are not part of the package. -->
+    <Content Remove="docs\**" />
+    <None Remove="docs\**" />
+    <Compile Remove="docs\**" />
+  </ItemGroup>
+
+</Project>
